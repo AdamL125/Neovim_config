@@ -7,12 +7,28 @@ smap <silent><expr> <Tab> luasnip#jumpable(1) ? '<Plug>luasnip-jump-next' : '<Ta
 imap <silent><expr> <S-Tab> luasnip#jumpable(-1) ? '<Plug>luasnip-jump-prev' : '<S-Tab>'
 smap <silent><expr> <S-Tab> luasnip#jumpable(-1) ? '<Plug>luasnip-jump-prev' : '<S-Tab>'
 
-" Inkscape figures (TeX only)
+
+
 augroup InkscapeFiguresTex
   autocmd!
-  autocmd FileType tex inoremap <buffer> <C-f> <Esc>: silent exec '.!inkscape-figures create "'.getline('.').'" "'.b:vimtex.root.'/figures/"'<CR><CR>:w<CR>
-  autocmd FileType tex nnoremap <buffer> <C-f> : silent exec '!inkscape-figures edit "'.b:vimtex.root.'/figures/" > /dev/null 2>&1 &'<CR><CR>:redraw!<CR>
+  " Insert-mode: start watcher (once) in cwd, then create
+  autocmd FileType tex inoremap <buffer> <C-f> <Esc>:<C-u>silent call <SID>InkscapeWatchCwd()<CR>:silent exec '.!inkscape-figures create "'.getline('.').'" "'.b:vimtex.root.'/figures/"'<CR><CR>:w<CR>
+
+  " Normal-mode: start watcher (once) in cwd, then edit
+  autocmd FileType tex nnoremap <buffer> <C-f> :<C-u>silent call <SID>InkscapeWatchCwd()<CR>:silent exec '!inkscape-figures edit "'.b:vimtex.root.'/figures/" > /dev/null 2>&1 &'<CR><CR>:redraw!<CR>
 augroup END
+
+" Buffer-local helper: start inkscape-figures watch once (per buffer) in the current cwd
+function! s:InkscapeWatchCwd() abort
+  if exists('b:inkscape_figures_watch_started') && b:inkscape_figures_watch_started
+    return
+  endif
+  let b:inkscape_figures_watch_started = 1
+
+  " Run watch in the current working directory
+  " (cd ... && inkscape-figures watch) with output silenced, backgrounded
+  silent execute '!cd ' . shellescape(getcwd()) . ' && inkscape-figures watch > /dev/null 2>&1 &'
+endfunction
 
 ]]
 

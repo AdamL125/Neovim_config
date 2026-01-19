@@ -696,6 +696,8 @@ return {
   s({ trig = 'und', snippetType = 'autosnippet' }, fmt('\\underline{{{}}}{}', { i(1), i(2) }), { condition = cond.in_mathzone }),
   s({ trig = 'vec', snippetType = 'autosnippet' }, fmt('\\vec{{{}}}{}', { i(1), i(2) }), { condition = cond.in_mathzone }),
   s({ trig = 'bold', snippetType = 'autosnippet' }, fmt('\\mathbf{{{}}}{}', { i(1), i(2) }), { condition = cond.in_mathzone }),
+  s({ trig = 'bb', snippetType = 'autosnippet' }, fmt('\\mathbf{{{}}}{}', { i(1), i(2) }), { condition = cond.in_mathzone }),
+
 
   -- arrows
   s({ trig = 'rarrow', snippetType = 'autosnippet' }, t '\\rightarrow ', { condition = cond.in_mathzone }),
