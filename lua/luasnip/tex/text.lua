@@ -599,6 +599,20 @@ return {
 
   s({ trig = 'par', desc = '\\paragraph{...}', wordTrig = true }, fmta('\\paragraph{<>} <>', { i(1, 'Paragraph head'), i(2) }), { condition = cond.in_text }),
 
+  s({ trig = 'tbf', desc = '\\tbf{...}', wordTrig = true }, fmta('\\tbf{<>} <>', { i(1, 'text'), i(2) }), { condition = cond.in_text }),
+
+  s({ trig = 'eqbox', desc = '\\eqbox{...}', wordTrig = true }, 
+  fmta(
+	  [[
+	  \\eqbox{
+	$$
+	<>
+	$$
+	  } 
+	  <>
+	  ]], 
+	  { i(1, 'text'), i(2) }), { condition = cond.in_text }),
+
   --------------------------------------------------------------------
   -- Lists
   --------------------------------------------------------------------
@@ -788,6 +802,18 @@ return {
     { condition = cond.in_text }
   ),
 
+  s(
+    { trig = 'multicol', desc = 'multicolumns', wordTrig = true },
+    fmta(
+      [[
+\begin{multicols}{<>}
+<>
+\end{multicols}
+]],
+      { i(1, '2'), i(2, " ") }
+    ),
+    { condition = cond.in_text }
+  ),
   --------------------------------------------------------------------
   -- URLs & todo
   --------------------------------------------------------------------

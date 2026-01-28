@@ -8,6 +8,7 @@ return {
     check_ts = true, -- use treesitter to avoid pairing in strings/comments when possible
     enable_check_bracket_line = true,
     fast_wrap = {},
+    disable_filetype = { "tex" },
   },
   config = function(_, opts)
     require('nvim-autopairs').setup(opts)
