@@ -262,6 +262,8 @@ return {
   s({ trig = 'rho', wordTrig = false, snippetType = 'autosnippet' }, t '\\rho', { condition = cond.in_mathzone }),
   s({ trig = 'eta', wordTrig = false, snippetType = 'autosnippet' }, t '\\eta', { condition = cond.in_mathzone }),
 
+  -- Boolean Operators --
+  s({ trig = 'xor', wordTrig = false, snippetType = 'autosnippet' }, t '\\oplus', { condition = cond.in_mathzone }),
 
   -- Insert a space after Greek letter if immediately followed by a letter 
   s(

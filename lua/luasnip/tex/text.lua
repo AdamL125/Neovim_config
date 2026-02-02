@@ -168,6 +168,7 @@ return {
 \usepackage{placeins}
 % ---------- Lists ----------
 \usepackage{enumitem}
+\usepackage{multicol}
 
 % ---------- TikZ / PGFPlots ----------
 \usepackage{tikz}
@@ -604,7 +605,7 @@ return {
   s({ trig = 'eqbox', desc = '\\eqbox{...}', wordTrig = true }, 
   fmta(
 	  [[
-	  \\eqbox{
+	  \eqbox{
 	$$
 	<>
 	$$
