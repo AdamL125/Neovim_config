@@ -259,6 +259,8 @@ return {
   s({ trig = 'tau', wordTrig = false, snippetType = 'autosnippet' }, t '\\tau', { condition = cond.in_mathzone }),
   s({ trig = 'Tau', wordTrig = false, snippetType = 'autosnippet' }, t '\\Tau', { condition = cond.in_mathzone }),
   s({ trig = 'mu', wordTrig = false, snippetType = 'autosnippet' }, t '\\mu', { condition = cond.in_mathzone }),
+  s({ trig = 'nu', wordTrig = false, snippetType = 'autosnippet' }, t '\\nu', { condition = cond.in_mathzone }),
+
   s({ trig = 'rho', wordTrig = false, snippetType = 'autosnippet' }, t '\\rho', { condition = cond.in_mathzone }),
   s({ trig = 'eta', wordTrig = false, snippetType = 'autosnippet' }, t '\\eta', { condition = cond.in_mathzone }),
 
