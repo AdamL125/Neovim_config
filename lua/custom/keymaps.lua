@@ -214,21 +214,47 @@ local function open_cpp_terminal()
 
   -- Reuse existing terminal buffer if it still exists
   if cppterm.buf and vim.api.nvim_buf_is_valid(cppterm.buf) then
-    vim.cmd("botright 12split")
+    vim.cmd("botright vsplit")
     cppterm.win = vim.api.nvim_get_current_win()
+    vim.api.nvim_win_set_width(cppterm.win, 50)
     vim.api.nvim_win_set_buf(cppterm.win, cppterm.buf)
     vim.cmd("startinsert")
     return
   end
 
-  -- Create a new terminal split
-  vim.cmd("botright 12split | terminal")
+  -- Create a new terminal split (RIGHT SIDE)
+  vim.cmd("botright vsplit | terminal")
   cppterm.win = vim.api.nvim_get_current_win()
+  vim.api.nvim_win_set_width(cppterm.win, 50)
   cppterm.buf = vim.api.nvim_get_current_buf()
   cppterm.job_id = vim.b.terminal_job_id
   vim.cmd("startinsert")
 end
-
+--
+-- local function open_cpp_terminal()
+--   -- If terminal is already open and valid, just focus it
+--   if cppterm.win and vim.api.nvim_win_is_valid(cppterm.win) then
+--     vim.api.nvim_set_current_win(cppterm.win)
+--     return
+--   end
+--
+--   -- Reuse existing terminal buffer if it still exists
+--   if cppterm.buf and vim.api.nvim_buf_is_valid(cppterm.buf) then
+--     vim.cmd("botright 12split")
+--     cppterm.win = vim.api.nvim_get_current_win()
+--     vim.api.nvim_win_set_buf(cppterm.win, cppterm.buf)
+--     vim.cmd("startinsert")
+--     return
+--   end
+--
+--   -- Create a new terminal split
+--   vim.cmd("botright 12split | terminal")
+--   cppterm.win = vim.api.nvim_get_current_win()
+--   cppterm.buf = vim.api.nvim_get_current_buf()
+--   cppterm.job_id = vim.b.terminal_job_id
+--   vim.cmd("startinsert")
+-- end
+--
 local function close_cpp_terminal()
   if cppterm.win and vim.api.nvim_win_is_valid(cppterm.win) then
     vim.api.nvim_win_close(cppterm.win, true)
@@ -273,3 +299,8 @@ vim.api.nvim_create_autocmd("FileType", {
     end, { buffer = true, desc = "C++: build+run in terminal" })
   end,
 })
+
+
+
+
+

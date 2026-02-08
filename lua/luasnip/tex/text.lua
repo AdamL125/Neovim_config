@@ -809,9 +809,14 @@ return {
       [[
 \begin{multicols}{<>}
 <>
+
+\columnbreak
+
+<>
+
 \end{multicols}
 ]],
-      { i(1, '2'), i(2, " ") }
+      { i(1, '2'), i(2, " "), i(3, " ") }
     ),
     { condition = cond.in_text }
   ),
