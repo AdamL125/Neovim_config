@@ -4,6 +4,9 @@ local s, t, i, fmt = ls.snippet, ls.text_node, ls.insert_node, require('luasnip.
 local fmta = require('luasnip.extras.fmt').fmta
 local rep = require('luasnip.extras').rep
 local cond = require 'luasnip.tex.utils.conditions'
+local sn = ls.snippet_node
+local d  = ls.dynamic_node
+
 
 return {
 
@@ -733,6 +736,88 @@ return {
     ),
     { condition = cond.in_text }
   ),
+
+-- Karnaugh Maps
+
+  s(
+    { trig = "karn(%d)", regTrig = true },
+    d(1, function(_, snip)
+
+      local n = tonumber(snip.captures[1])
+      local nodes = {}
+      local idx = 1
+
+      local function cell(default)
+        local node = i(idx, default)
+        idx = idx + 1
+        return node
+      end
+
+      if n == 2 then
+
+        nodes = {
+          t({"\\[",
+             "\\begin{array}{c|cc}",
+             "   & B=0 & B=1\\\\ \\hline",
+             "A=0 & "}),
+             cell("m_0"), t(" & "), cell("m_1"), t({"\\\\",
+             "A=1 & "}),
+             cell("m_2"), t(" & "), cell("m_3"), t({"",
+             "\\end{array}",
+             "\\]"}),
+        }
+	elseif n == 3 then
+	  -- 3-variable K-map (BC rows in Gray order 00,01,11,10; A columns 0,1)
+	  nodes = {
+	    t({"\\[",
+	       "\\begin{array}{c|cc}",
+	       "BC\\backslash A & 0 & 1\\\\ \\hline",
+	       "00 & "}),
+	       cell("m_0"), t(" & "), cell("m_4"), t({"\\\\",
+	       "01 & "}),
+	       cell("m_1"), t(" & "), cell("m_5"), t({"\\\\",
+	       "11 & "}),
+	       cell("m_3"), t(" & "), cell("m_7"), t({"\\\\",
+	       "10 & "}),
+	       cell("m_2"), t(" & "), cell("m_6"), t({"",
+	       "\\end{array}",
+	       "\\]"}),
+	  }
+            elseif n == 4 then
+
+        nodes = {
+          t({"\\[",
+             "\\begin{array}{c|cccc}",
+             "AB\\backslash CD & 00 & 01 & 11 & 10\\\\ \\hline",
+             "00 & "}),
+             cell("m_0"),  t(" & "), cell("m_1"),  t(" & "),
+             cell("m_3"),  t(" & "), cell("m_2"),  t({"\\\\",
+             "01 & "}),
+             cell("m_4"),  t(" & "), cell("m_5"),  t(" & "),
+             cell("m_7"),  t(" & "), cell("m_6"),  t({"\\\\",
+             "11 & "}),
+             cell("m_{12}"), t(" & "), cell("m_{13}"), t(" & "),
+             cell("m_{15}"), t(" & "), cell("m_{14}"), t({"\\\\",
+             "10 & "}),
+             cell("m_8"),  t(" & "), cell("m_9"),  t(" & "),
+             cell("m_{11}"), t(" & "), cell("m_{10}"), t({"",
+             "\\end{array}",
+             "\\]"}),
+        }
+
+      else
+        nodes = { t("% Use karn2, karn3, or karn4") }
+      end
+
+      return sn(nil, nodes)
+
+    end)
+  ),
+
+
+
+
+
 
   --------------------------------------------------------------------
   -- Cross-refs & citations
