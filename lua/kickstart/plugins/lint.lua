@@ -2,6 +2,7 @@ return {
 
   { -- Linting
     'mfussenegger/nvim-lint',
+    enable = not vim.g.vscode,
     event = { 'BufReadPre', 'BufNewFile' },
     config = function()
       local lint = require 'lint'
