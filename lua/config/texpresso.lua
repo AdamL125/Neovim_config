@@ -19,10 +19,14 @@ M.last_args = {}
 -- to delay printing when vim is textlocked.
 local function p(...)
   if M.logger then
-    local args = {...}
-    if #args == 1 then args = args[1] end
+    local args = { ... }
+    if #args == 1 then
+      args = args[1]
+    end
     local text = vim.inspect(args)
-    vim.schedule(function() M.logger(text) end)
+    vim.schedule(function()
+      M.logger(text)
+    end)
   end
 end
 
@@ -77,14 +81,16 @@ local function format_color(c)
   local g = math.fmod(c, 256) / 255
   c = math.floor(c / 256)
   local r = math.fmod(c, 256) / 255
-  return {r, g, b}
+  return { r, g, b }
 end
 
 -- Tell VIM to display file:line
 local skip_synctex = false
 local function synctex_backward(file, line)
   skip_synctex = true
-  if not(pcall(function() vim.cmd("b +" .. line .. " " .. file) end)) then
+  if not (pcall(function()
+    vim.cmd("b +" .. line .. " " .. file)
+  end)) then
     vim.cmd("e +" .. line .. " " .. file)
   end
 end
@@ -94,20 +100,20 @@ end
 -- Allocate and reuse a quickfix id
 local qfid = -1
 local function getqfid()
-  local id = vim.fn.getqflist({id=qfid}).id
+  local id = vim.fn.getqflist({ id = qfid }).id
   if id > 0 then
     return id
   end
-  vim.fn.setqflist({}, ' ', { title = "TeXpresso" })
-  qfid = vim.fn.getqflist({id=0}).id
+  vim.fn.setqflist({}, " ", { title = "TeXpresso" })
+  qfid = vim.fn.getqflist({ id = 0 }).id
   return qfid
 end
 
 -- Set quickfix items
 local function setqf(items)
   local idx
-  idx = vim.fn.getqflist({id=getqfid(), idx=0}).idx
-  vim.fn.setqflist({}, 'r', {id=getqfid(), items = items, idx=idx})
+  idx = vim.fn.getqflist({ id = getqfid(), idx = 0 }).idx
+  vim.fn.setqflist({}, "r", { id = getqfid(), items = items, idx = idx })
 end
 
 -- Parse a Tectonic diagnostic line to quickfix format
@@ -159,7 +165,9 @@ local function process_message(json)
   if msg == "reset-sync" then
     job.generation = {}
   elseif msg == "synctex" then
-    vim.schedule(function() synctex_backward(json[2], json[3]) end)
+    vim.schedule(function()
+      synctex_backward(json[2], json[3])
+    end)
   elseif msg == "truncate-lines" then
     local name = json[2]
     local count = json[3]
@@ -173,28 +181,32 @@ local function process_message(json)
   elseif msg == "append-lines" then
     local name = json[2]
     if name == "log" then
-      for i=3,#json do
+      for i = 3, #json do
         table.insert(M.log, json[i])
       end
     elseif name == "out" then
-      for i=3,#json do
+      for i = 3, #json do
         local cursor = M.fixcursor + 1
         M.fixcursor = cursor
         M.fix[cursor] = format_fix(json[i])
       end
-      vim.schedule(function() setqf(M.fix) end)
+      vim.schedule(function()
+        setqf(M.fix)
+      end)
     end
   elseif msg == "flush" then
     shrink(M.fix, M.fixcursor)
-    vim.schedule(function() setqf(M.fix) end)
+    vim.schedule(function()
+      setqf(M.fix)
+    end)
   end
 end
 
 -- Send a command to TeXpresso
 function M.send(...)
-  local text = vim.json.encode({...})
+  local text = vim.json.encode({ ... })
   if job.process then
-    vim.fn.chansend(job.process, {text, ""})
+    vim.fn.chansend(job.process, { text, "" })
   end
   -- p(text)
 end
@@ -215,19 +227,19 @@ end
 
 -- Attach a hook to synchronize a buffer
 function M.attach(...)
-  local let args = {...}
+  local args = { ... }
   local buf = args[1] or 0
   local generation = job.generation
   M.reload(buf)
   vim.api.nvim_buf_attach(buf, false, {
-    on_detach=function(_detach, buf)
+    on_detach = function(_detach, buf)
       M.send("close", vim.api.nvim_buf_get_name(buf))
     end,
-    on_reload=function(_reload, buf)
+    on_reload = function(_reload, buf)
       M.reload(buf)
       generation = job.generation
     end,
-    on_lines=function(_lines, buf, _tick, first, oldlast, newlast, _bytes)
+    on_lines = function(_lines, buf, _tick, first, oldlast, newlast, _bytes)
       if generation == job.generation then
         M.change_lines(buf, first, oldlast - first, newlast)
       else
@@ -244,11 +256,7 @@ end
 function M.theme()
   local colors = vim.api.nvim_get_hl_by_name("Normal", true)
   if colors.background and colors.foreground then
-    M.send(
-      "theme",
-      format_color(colors.background),
-      format_color(colors.foreground)
-    )
+    M.send("theme", format_color(colors.background), format_color(colors.foreground))
   end
 end
 
@@ -264,7 +272,7 @@ end
 
 -- Go to the page under the cursor
 function M.synctex_forward()
-  local line,_col = unpack(vim.api.nvim_win_get_cursor(0))
+  local line, _col = unpack(vim.api.nvim_win_get_cursor(0))
   local file = vim.api.nvim_buf_get_name(0)
   M.send("synctex-forward", file, line)
 end
@@ -278,7 +286,7 @@ function M.synctex_forward_hook()
     return
   end
 
-  local line,_col = unpack(vim.api.nvim_win_get_cursor(0))
+  local line, _col = unpack(vim.api.nvim_win_get_cursor(0))
   local file = vim.api.nvim_buf_get_name(0)
   if last_line == line and last_file == file then
     return
@@ -293,7 +301,7 @@ function M.launch(args)
   if job.process then
     vim.fn.chanclose(job.process)
   end
-  cmd = {M.texpresso_path, "-json", "-lines"}
+  local cmd = { M.texpresso_path, "-json", "-lines" }
 
   if #args == 0 then
     args = M.last_args
@@ -306,36 +314,36 @@ function M.launch(args)
   end
 
   for _, arg in ipairs(args) do
-      table.insert(cmd, arg)
+    table.insert(cmd, arg)
   end
   job.queued = ""
   job.process = vim.fn.jobstart(cmd, {
-      on_stdout = function(j, data, e)
-        if job.queued then
-          data[1] = job.queued .. data[1]
-        end
-        job.queued = table.remove(data)
-        for _, line in ipairs(data) do
-          if line ~= "" then
-            local ok, val = pcall(function ()
-              process_message(vim.json.decode(line))
-            end)
-            if not ok then
-              p("error while processing input", line, val)
-            end
+    on_stdout = function(j, data, e)
+      if job.queued then
+        data[1] = job.queued .. data[1]
+      end
+      job.queued = table.remove(data)
+      for _, line in ipairs(data) do
+        if line ~= "" then
+          local ok, val = pcall(function()
+            process_message(vim.json.decode(line))
+          end)
+          if not ok then
+            p("error while processing input", line, val)
           end
         end
-      end,
-      on_stderr = function(j, d, e)
-        local buf = log_buffer()
-        buffer_append(buf, d)
-        if vim.api.nvim_buf_line_count(buf) > 8000 then
-          vim.api.nvim_buf_set_lines(buf, 0, -4000, false, {})
-        end
-      end,
-      on_exit = function()
-        job.process = nil
-      end,
+      end
+    end,
+    on_stderr = function(j, d, e)
+      local buf = log_buffer()
+      buffer_append(buf, d)
+      if vim.api.nvim_buf_line_count(buf) > 8000 then
+        vim.api.nvim_buf_set_lines(buf, 0, -4000, false, {})
+      end
+    end,
+    on_exit = function()
+      job.process = nil
+    end,
   })
   job.generation = {}
   M.theme()
@@ -344,32 +352,23 @@ end
 -- Hooks
 
 vim.api.nvim_create_autocmd("ColorScheme", {
-  callback = M.theme
+  callback = M.theme,
 })
 
 vim.api.nvim_create_autocmd("CursorMoved", {
-  pattern = {"*.tex"},
-  callback = M.synctex_forward_hook
+  pattern = { "*.tex" },
+  callback = M.synctex_forward_hook,
 })
 
 -- VIM commands
 
-vim.api.nvim_create_user_command('TeXpresso',
-  function(opts)
-    M.launch(opts.fargs)
-  end,
-  { nargs = "*",
-    complete = "file",
-  }
-)
-vim.api.nvim_create_user_command('TeXpressoSync',
-  function()
-      local buf = 0
-      local path = vim.api.nvim_buf_get_name(buf)
-      M.send("open", path, buffer_get_lines(buf, 0, -1))
-  end,
-  {
-  }
-)
+vim.api.nvim_create_user_command("TeXpresso", function(opts)
+  M.launch(opts.fargs)
+end, { nargs = "*", complete = "file" })
+vim.api.nvim_create_user_command("TeXpressoSync", function()
+  local buf = 0
+  local path = vim.api.nvim_buf_get_name(buf)
+  M.send("open", path, buffer_get_lines(buf, 0, -1))
+end, {})
 
 return M

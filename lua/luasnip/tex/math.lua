@@ -665,6 +665,19 @@ return {
   ),
   s(
     {
+      trig = '([A-Za-z])vv',
+      regTrig = true,
+      wordTrig = false,
+      trigEngine = 'pattern',
+      snippetType = 'autosnippet',
+    },
+    f(function(_, snip)
+      return '\\vec{' .. snip.captures[1] .. '}'
+    end, {}),
+    { condition = cond.in_mathzone }
+  ),
+  s(
+    {
       trig = '([A-Za-z])bb',
       regTrig = true,
       wordTrig = false,

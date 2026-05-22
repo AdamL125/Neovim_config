@@ -2,16 +2,14 @@ local M = {}
 
 local function get_visual_selection()
   local mode = vim.fn.mode()
-  if not (mode == 'v' or mode == 'V' or mode == '\22') then
+  if not (mode == "v" or mode == "V" or mode == "\22") then
     return nil
   end
-  local srow, scol = unpack(vim.api.nvim_buf_get_mark(0, '<'))
-  local erow, ecol = unpack(vim.api.nvim_buf_get_mark(0, '>'))
+  local srow, scol = unpack(vim.api.nvim_buf_get_mark(0, "<"))
+  local erow, ecol = unpack(vim.api.nvim_buf_get_mark(0, ">"))
   local lines = vim.api.nvim_buf_get_text(0, srow - 1, scol, erow - 1, ecol + 1, {})
-  return table.concat(lines, '\n')
+  return table.concat(lines, "\n")
 end
-
-
 
 vim.keymap.set("v", "<leader>ei", function()
   local input = get_visual_selection()
@@ -34,22 +32,8 @@ vim.keymap.set("v", "<leader>ei", function()
   vim.notify("Isolated → register", vim.log.levels.INFO)
 end, { desc = "Isolate LaTeX (auto var) → register" })
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 local function trim(s)
-  return (s:gsub('^%s+', ''):gsub('%s+$', ''))
+  return (s:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
 local function current_line()
@@ -57,15 +41,28 @@ local function current_line()
 end
 
 local function run_python(input_str, mode)
-  local py = vim.g.python3_host_prog or 'python3'
-  local cmd = { py, vim.fn.expand '~/.local/bin/latex_eval.py', '--mode', mode or 'numeric' }
+  local script = vim.fn.expand("~/.local/bin/latex_eval.py")
+  local cmd = { script, "--mode", mode or "numeric" }
+
   local result = vim.system(cmd, { stdin = input_str, text = true }):wait()
+
   if result.code ~= 0 then
-    vim.notify(result.stderr ~= '' and result.stderr or 'latex-eval failed', vim.log.levels.ERROR)
+    vim.notify(result.stderr ~= "" and result.stderr or "latex-eval failed", vim.log.levels.ERROR)
     return nil
   end
-  return (result.stdout or ''):gsub('%s+$', '')
+
+  return (result.stdout or ""):gsub("%s+$", "")
 end
+-- local function run_python(input_str, mode)
+--   local py = vim.g.python3_host_prog or "python3"
+--   local cmd = { py, vim.fn.expand("~/.local/bin/latex_eval.py"), "--mode", mode or "numeric" }
+--   local result = vim.system(cmd, { stdin = input_str, text = true }):wait()
+--   if result.code ~= 0 then
+--     vim.notify(result.stderr ~= "" and result.stderr or "latex-eval failed", vim.log.levels.ERROR)
+--     return nil
+--   end
+--   return (result.stdout or ""):gsub("%s+$", "")
+-- end
 
 -- Find the LHS expression immediately before the nearest '=' to the left of the cursor.
 -- Stops at the previous '=' (if any) or the start of the line.
@@ -77,7 +74,7 @@ local function lhs_before_cursor(line, col0)
   local last_eq
   local i = 1
   while true do
-    local j = prefix:find('=', i, true)
+    local j = prefix:find("=", i, true)
     if not j then
       break
     end
@@ -93,7 +90,7 @@ local function lhs_before_cursor(line, col0)
   i = 1
   local before = prefix:sub(1, last_eq - 1)
   while true do
-    local j = before:find('=', i, true)
+    local j = before:find("=", i, true)
     if not j then
       break
     end
@@ -104,23 +101,23 @@ local function lhs_before_cursor(line, col0)
   local start_idx = (prev_eq or 0) + 1
   local expr = before:sub(start_idx, #before)
   expr = trim(expr)
-  if expr == '' then
+  if expr == "" then
     return nil
   end
   return expr
 end
 
 local function insert_result_on_line(line, result)
-  local eq_pos = line:find '=%s*$' or line:find '=%s+%s*$'
+  local eq_pos = line:find("=%s*$") or line:find("=%s+%s*$")
   if eq_pos then
-    return line .. ' ' .. result
+    return line .. " " .. result
   end
-  local first_eq = line:find '='
+  local first_eq = line:find("=")
   if first_eq then
     local left = line:sub(1, first_eq)
-    return left .. ' ' .. result
+    return left .. " " .. result
   end
-  return line .. ' = ' .. result
+  return line .. " = " .. result
 end
 
 -- mode: "numeric" | "symbolic" | "both"
@@ -131,43 +128,41 @@ function M.eval_and_insert(mode)
 
   if sel then
     -- Visual: evaluate selection and replace it (unchanged from before)
-    local out = run_python(sel, mode or 'numeric')
+    local out = run_python(sel, mode or "numeric")
     if not out then
       return
     end
     vim.api.nvim_paste(out, true, -1)
-    vim.notify(((mode or 'numeric') .. ': ') .. out, vim.log.levels.INFO, { title = 'latex-eval' })
+    vim.notify(((mode or "numeric") .. ": ") .. out, vim.log.levels.INFO, { title = "latex-eval" })
     return
   end
 
   -- Normal mode: try LHS-before-cursor behavior
   local lhs = lhs_before_cursor(line, col0)
   if lhs then
-    local out = run_python(lhs, mode or 'numeric')
+    local out = run_python(lhs, mode or "numeric")
     if not out then
       return
     end
     -- Insert exactly at cursor (keeps you inside $...$ if your cursor is before the closing $)
     vim.api.nvim_buf_set_text(0, row - 1, col0, row - 1, col0, { out })
-    vim.notify(((mode or 'numeric') .. ': ') .. out, vim.log.levels.INFO, { title = 'latex-eval' })
+    vim.notify(((mode or "numeric") .. ": ") .. out, vim.log.levels.INFO, { title = "latex-eval" })
     return
   end
 
   -- Backup: no '=' to the left – evaluate whole line and append/replace like before
 
-	local out = run_python(line, mode or 'numeric')
+  local out = run_python(line, mode or "numeric")
 
-	if not out then
-  		return
+  if not out then
+    return
+  end
 
-	end
+  local updated = insert_result_on_line(line, out)
 
-	local updated = insert_result_on_line(line, out)
+  vim.api.nvim_buf_set_lines(0, row - 1, row, false, { updated })
 
-	vim.api.nvim_buf_set_lines(0, row - 1, row, false, { updated })
-
-	vim.notify(((mode or 'numeric') .. ': ') .. out, vim.log.levels.INFO, { title = 'latex-eval' })
+  vim.notify(((mode or "numeric") .. ": ") .. out, vim.log.levels.INFO, { title = "latex-eval" })
 end
 
 return M
-
